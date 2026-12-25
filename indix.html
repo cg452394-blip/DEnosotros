@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Haidan & Eime ( - _  O )</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Courier New", Courier, monospace;
+      color: #f2f2f0;
+      background-color: #101012;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .contenedor {
+      position: relative;
+      z-index: 2;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .barra-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .badge, .nav-btn {
+      background: #141416;
+      border: 2px solid #f2f2f0;
+      box-shadow: 3px 3px 0px #f2f2f0;
+      padding: 6px 12px;
+      font-size: 13px;
+      text-decoration: none;
+      color: #f2f2f0;
+    }
+
+    .nav-btn:hover {
+      background: #242428;
+    }
+
+    .grid-principal {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 18px;
+    }
+
+    .ventana {
+      background: #141416;
+      border: 2px solid #f2f2f0;
+      box-shadow: 4px 4px 0px #f2f2f0;
+      margin-bottom: 18px;
+    }
+
+    .ventana-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      border-bottom: 2px solid #f2f2f0;
+      background: #202024;
+      color: #f2f2f0;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .ventana-body {
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Avatares en pareja */
+    .pareja-avatars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .avatar-card {
+      text-align: center;
+    }
+
+    .avatar-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 2px solid #f2f2f0;
+      background: #222226;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+      overflow: hidden;
+    }
+
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-nombre {
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .datos-tabla {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .datos-tabla td {
+      padding: 5px 2px;
+      border-top: 1px dashed #666;
+    }
+
+    .datos-tabla td:last-child {
+      text-align: right;
+    }
+
+    .subgrid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .grid-principal,
+      .subgrid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* --- PANTALLA DE CARGA INVERTIDA --- */
+    #loader-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #101012;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+      background-size: 24px 24px;
+      animation: moverCuadricula 4s linear infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      overflow: hidden;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    /* Flores en la parte izquierda del loader */
+    .loader-flores-izq {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: auto;
+      max-width: 46vw;
+      object-fit: cover;
+      object-position: left center;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.9;
+      mix-blend-mode: lighten;
+      transform-origin: left center;
+      animation: brisaFlores 5s ease-in-out infinite;
+    }
+
+    @keyframes brisaFlores {
+      0%, 100% {
+        transform: rotate(0deg) translateX(0px);
+      }
+      50% {
+        transform: rotate(1.2deg) translateX(4px);
+      }
+    }
+
+    @keyframes moverCuadricula {
+      0% {
+        background-position: 0 0;
+      }
+      100% {
+        background-position: 24px 24px;
+      }
+    }
+
+    .loader-ventana {
+      position: relative;
+      z-index: 2;
+      width: 90%;
+      max-width: 320px;
+      background: #141416;
+      border: 2px solid #f2f2f0;
+      box-shadow: 5px 5px 0px #f2f2f0;
+      text-align: center;
+      color: #f2f2f0;
+    }
+
+    .loader-body {
+      padding: 16px;
+    }
+
+    .loader-gif-box {
+      width: 100%;
+      max-height: 240px;
+      border: 2px solid #f2f2f0;
+      background: #1c1c20;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .loader-gif-box img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 236px;
+      object-fit: contain;
+    }
+
+    .loader-texto {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13px;
+      font-weight: bold;
+      margin: 8px 0;
+    }
+
+    .barra-carga-outer {
+      width: 100%;
+      height: 16px;
+      border: 2px solid #f2f2f0;
+      background: #141416;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .barra-carga-inner {
+      height: 100%;
+      width: 0%;
+      background: #f2f2f0;
+      transition: width 0.08s linear;
+    }
+
+    #btn-entrar {
+      background: #141416;
+      color: #f2f2f0;
+      border: 2px solid #f2f2f0;
+      box-shadow: 3px 3px 0px #f2f2f0;
+      padding: 8px 16px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #btn-entrar:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #f2f2f0;
+    }
+
+    .loader-oculto {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #btn-entrar:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: 1px 1px 0px #f2f2f0;
+    }
+
+    #btn-entrar:not(:disabled):hover {
+      background: #242428;
+    }
+
+    @media (max-width: 720px) {
+      .loader-flores-izq {
+        max-width: 55vw;
+        opacity: 0.65;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- PANTALLA DE CARGA (LOADER) -->
+  <div id="loader-overlay">
+    <!-- Imagen de flores en la parte izquierda -->
+    <img src="floa.png" alt="" aria-hidden="true" class="loader-flores-izq" />
+
+    <div class="loader-ventana">
+      <div class="ventana-header">
+        <span>◇ HAIDAN & EIME.EXE</span>
+        <span>_ □ ×</span>
+      </div>
+      <div class="loader-body">
+        <div class="loader-gif-box">
+          <img src="pupu.gif" alt="Cargando..." id="loader-gif">
+        </div>
+
+        <p class="loader-texto">Cargando nuestro sistema...</p>
+        <div class="barra-carga-outer">
+          <div class="barra-carga-inner"></div>
+        </div>
+
+        <button type="button" id="btn-entrar" disabled>[ CARGANDO... ]</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="contenedor">
+    <div class="barra-top">
+      <div class="badge">HAIDAN & EIME // PAGINA</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="#perfil" class="nav-btn">nosotros</a>
+        <a href="#notas" class="nav-btn">notas</a>
+        <a href="#actual" class="nav-btn">currently</a>
+      </div>
+    </div>
+
+    <div class="grid-principal">
+      <!-- Columna izquierda -->
+      <div>
+        <section id="perfil" class="ventana">
+          <div class="ventana-header">
+            <span>◇ PROFILES</span>
+            <span>_ □ ×</span>
+          </div>
+          <div class="ventana-body">
+            <div class="pareja-avatars">
+              <div class="avatar-card">
+                <div class="avatar-box">
+                  <img src="haidan.jpeg" alt="Avatar de Haidan" />
+                </div>
+                <span class="avatar-nombre">Haidan</span>
+              </div>
+              <div class="avatar-card">
+                <div class="avatar-box">
+                  <img src="eime.jpeg" alt="Avatar de Eime" />
+                </div>
+                <span class="avatar-nombre">Eime</span>
+              </div>
+            </div>
+            <p style="margin:0; text-align:center;">
+              ni idea qué poner acá vite pero ya sabremos ( ^ v ^ ).
+            </p>
+            <table class="datos-tabla">
+              <tr>
+                <td><strong>couple</strong></td>
+                <td>Haidan + Eime</td>
+              </tr>
+              <tr>
+                <td><strong>from</strong></td>
+                <td>Ecuador</td>
+              </tr>
+              <tr>
+                <td><strong>focus</strong></td>
+                <td>web / música / arte</td>
+              </tr>
+              <tr>
+                <td><strong>vibe</strong></td>
+                <td>tranqui</td>
+              </tr>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Columna derecha -->
+      <div>
+        <section id="notas" class="ventana">
+          <div class="ventana-header">
+            <span>◇ WELCOME</span>
+            <span>_ □ ×</span>
+          </div>
+          <div class="ventana-body">
+            <p style="margin-top:0;">
+              Bienvenidos a nuestro espacio personal en internet. Aquí vamos guardando ideas, páginas de práctica, dibujos y cosas que nos gustan.
+            </p>
+            <p style="margin-bottom:0;">
+              Las mejores presentaciones jeje... pero claro en un futuro ( T v T ).
+            </p>
+          </div>
+        </section>
+
+        <div class="subgrid">
+          <section class="ventana">
+            <div class="ventana-header">
+              <span>◇ UPDATES</span>
+              <span>_ □ ×</span>
+            </div>
+            <div class="ventana-body">
+              <p style="margin:0 0 8px;"><strong>27/11/2026</strong> — Armando la estructura base de nuestra web personal.</p>
+              <p style="margin:0;"><strong>pronto</strong> — Aquí nuestros proyectos y músicas favoritas.</p>
+            </div>
+          </section>
+
+          <section id="actual" class="ventana">
+            <div class="ventana-header">
+              <span>◇ CURRENTLY</span>
+              <span>_ □ ×</span>
+            </div>
+            <div class="ventana-body">
+              <table class="datos-tabla" style="margin-top:0;">
+                <tr>
+                  <td><strong>mood</strong></td>
+                  <td>creativos</td>
+                </tr>
+                <tr>
+                  <td><strong>musics</strong></td>
+                  <td>rock / instrumental</td>
+                </tr>
+                <tr>
+                  <td><strong>coding</strong></td>
+                  <td>HTML / CSS / JS</td>
+                </tr>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DURACION_CARGA_MS = 4500;
+    const IMG_CARGA_LISTA = "tu-gif-listo.gif";
+
+    const loaderOverlay = document.getElementById("loader-overlay");
+    const barraInner = document.querySelector(".barra-carga-inner");
+    const btnEntrar = document.getElementById("btn-entrar");
+    const loaderGif = document.getElementById("loader-gif");
+    const loaderTexto = document.querySelector(".loader-texto");
+
+    let cargaTerminada = false;
+    let intervaloProgreso = null;
+
+    function completarCarga() {
+      if (cargaTerminada) return;
+      cargaTerminada = true;
+
+      if (intervaloProgreso) {
+        clearInterval(intervaloProgreso);
+        intervaloProgreso = null;
+      }
+
+      if (barraInner) {
+        barraInner.style.width = "100%";
+      }
+
+      if (loaderGif && IMG_CARGA_LISTA && IMG_CARGA_LISTA !== "tu-gif-listo.gif") {
+        loaderGif.src = IMG_CARGA_LISTA;
+      }
+
+      if (loaderTexto) {
+        loaderTexto.textContent = "¡Listo! Ya pueden entrar.";
+      }
+
+      if (btnEntrar) {
+        btnEntrar.disabled = false;
+        btnEntrar.textContent = "[ ENTRAR / START ]";
+      }
+    }
+
+    function iniciarCarga() {
+      cargaTerminada = false;
+      const inicio = performance.now();
+
+      if (barraInner) {
+        barraInner.style.width = "0%";
+      }
+
+      if (btnEntrar) {
+        btnEntrar.disabled = true;
+        btnEntrar.textContent = "[ CARGANDO... ]";
+      }
+
+      if (loaderTexto) {
+        loaderTexto.textContent = "Cargando nuestro sistema...";
+      }
+
+      if (intervaloProgreso) {
+        clearInterval(intervaloProgreso);
+      }
+
+      intervaloProgreso = setInterval(() => {
+        const transcurrido = performance.now() - inicio;
+        const progreso = Math.min(100, (transcurrido / DURACION_CARGA_MS) * 100);
+
+        if (barraInner) {
+          barraInner.style.width = `${progreso}%`;
+        }
+
+        if (transcurrido >= DURACION_CARGA_MS) {
+          completarCarga();
+        }
+      }, 60);
+    }
+
+    function cerrarLoader() {
+      if (!cargaTerminada || !loaderOverlay) return;
+      loaderOverlay.classList.add("loader-oculto");
+    }
+
+    if (btnEntrar) {
+      btnEntrar.addEventListener("click", cerrarLoader);
+    }
+
+    document.addEventListener("DOMContentLoaded", iniciarCarga);
+  </script>
+</body>
+</html>
