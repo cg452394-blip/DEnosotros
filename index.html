@@ -298,6 +298,22 @@
       background: #242428;
     }
 
+    .loader-audio-btn {
+      margin-top: 10px;
+      background: transparent;
+      color: #f2f2f0;
+      border: 1px dashed #999;
+      padding: 4px 10px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .loader-audio-btn:hover {
+      border-style: solid;
+      background: #242428;
+    }
+
     @media (max-width: 720px) {
       .loader-flores-izq {
         max-width: 55vw;
@@ -328,9 +344,14 @@
         </div>
 
         <button type="button" id="btn-entrar" disabled>[ CARGANDO... ]</button>
+        <div>
+          <button type="button" id="btn-audio" class="loader-audio-btn">[ ♪ SONIDO: OFF ]</button>
+        </div>
       </div>
     </div>
   </div>
+
+  <audio id="musica-loader" src="Bruno Mars - Risk It All.mp3" loop preload="auto"></audio>
 
   <div class="contenedor">
     <div class="barra-top">
@@ -456,8 +477,53 @@
     const loaderGif = document.getElementById("loader-gif");
     const loaderTexto = document.querySelector(".loader-texto");
 
+    const audioLoader = document.getElementById("musica-loader");
+    const btnAudio = document.getElementById("btn-audio");
+    let audioActivo = false;
+
     let cargaTerminada = false;
     let intervaloProgreso = null;
+
+    function actualizarBotonAudio() {
+      if (!btnAudio) return;
+      btnAudio.textContent = audioActivo ? "[ ♪ SONIDO: ON ]" : "[ ♪ SONIDO: OFF ]";
+    }
+
+    async function alternarAudio() {
+      if (!audioLoader) return;
+      try {
+        if (!audioActivo) {
+          audioLoader.volume = 0.45;
+          await audioLoader.play();
+          audioActivo = true;
+        } else {
+          audioLoader.pause();
+          audioActivo = false;
+        }
+      } catch (e) {
+        audioActivo = false;
+      }
+      actualizarBotonAudio();
+    }
+
+    if (btnAudio) {
+      btnAudio.addEventListener("click", (e) => {
+        e.stopPropagation();
+        alternarAudio();
+      });
+    }
+
+    if (loaderOverlay) {
+      loaderOverlay.addEventListener("pointerdown", async () => {
+        if (!audioLoader || audioActivo) return;
+        try {
+          audioLoader.volume = 0.45;
+          await audioLoader.play();
+          audioActivo = true;
+          actualizarBotonAudio();
+        } catch (e) {}
+      }, { once: true });
+    }
 
     function completarCarga() {
       if (cargaTerminada) return;
